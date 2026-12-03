@@ -4,7 +4,7 @@ services:
   actual-ai:
     # Pinned so upgrades happen deliberately. Since 3.3.3 the built-in prompt lists category groups
     # without IDs (upstream PR #489 = our old PROMPT_TEMPLATE override), so no override is needed.
-    image: docker.io/sakowicz/actual-ai:3.3.3
+    image: docker.io/sakowicz/actual-ai:3.3.4
     restart: "no"
     network_mode: host
     env_file: .env
