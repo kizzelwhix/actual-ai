@@ -4,7 +4,10 @@ services:
   actual-ai:
     # Pinned so upgrades happen deliberately. Since 3.3.3 the built-in prompt lists category groups
     # without IDs (upstream PR #489 = our old PROMPT_TEMPLATE override), so no override is needed.
-    image: docker.io/sakowicz/actual-ai:3.3.4
+    # TEMPORARY local build = upstream 3.3.4 + OLLAMA_THINK (branch feat/ollama-think, upstream PR
+    # pending). Built in the pane: git archive feat/ollama-think | sudo docker build -t actual-ai-local:3.3.4-think -
+    # Go back to the official image once a release includes OLLAMA_THINK.
+    image: actual-ai-local:3.3.4-think
     restart: "no"
     network_mode: host
     env_file: .env
@@ -14,6 +17,8 @@ services:
       LLM_PROVIDER: ollama
       OLLAMA_BASE_URL: http://127.0.0.1:11434/api
       OLLAMA_MODEL: gemma4:31b-it-qat
+      # Gemma 4 thinks by default: ~750 tokens/request, 80-110 s, past the 120 s timeout. Off = as backtested.
+      OLLAMA_THINK: "false"
       LLM_TEMPERATURE: "0.2"
       GUESSED_TAG: "#actual-ai"
       NOT_GUESSED_TAG: "#actual-ai-miss"
