@@ -4,6 +4,8 @@
 // Usage: node eval/backtest.mjs <budget.json> <outDir> [--arms a,b,c] [--since YYYY-MM-DD] [--limit N]
 // Env:   OLLAMA_URL (default http://127.0.0.1:11434), OLLAMA_MODEL, TEMPERATURE (default 0),
 //        THINK (unset = model default; false/true/low/medium/high = Ollama's think), TIMEOUT_MS (default 120000)
+//        OPENAI_URL (e.g. http://127.0.0.1:8085) = talk to a llama-server (/v1/chat/completions) instead of Ollama;
+//        THINK=false there sends chat_template_kwargs.enable_thinking=false (Qwen templates, needs --jinja)
 //
 // Arms: baseline  upstream prompt as the app renders it today (amount in raw cents)
 //       amt       same, amount shown as dollars
@@ -161,6 +163,21 @@ function render(t, arm) {
 
 async function ask(prompt) {
   const t0 = Date.now();
+  if (process.env.OPENAI_URL) {
+    const r = await fetch(`${process.env.OPENAI_URL}/v1/chat/completions`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        model: MODEL, stream: false, temperature: TEMP,
+        messages: [{ role: 'user', content: prompt }],
+        ...(THINK === false ? { chat_template_kwargs: { enable_thinking: false } } : {}),
+      }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!r.ok) throw new Error(`llama-server HTTP ${r.status}`);
+    const j = await r.json();
+    return { text: j.choices?.[0]?.message?.content ?? '', promptTokens: j.usage?.prompt_tokens, evalTokens: j.usage?.completion_tokens, ms: Date.now() - t0 };
+  }
   const r = await fetch(`${OLLAMA}/api/chat`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
