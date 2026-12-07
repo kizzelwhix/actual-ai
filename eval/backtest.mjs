@@ -2,7 +2,8 @@
 // ask the model, score against your choice. Never writes to Actual.
 //
 // Usage: node eval/backtest.mjs <budget.json> <outDir> [--arms a,b,c] [--since YYYY-MM-DD] [--limit N]
-// Env:   OLLAMA_URL (default http://127.0.0.1:11434), OLLAMA_MODEL, TEMPERATURE (default 0)
+// Env:   OLLAMA_URL (default http://127.0.0.1:11434), OLLAMA_MODEL, TEMPERATURE (default 0),
+//        THINK (unset = model default; false/true/low/medium/high = Ollama's think), TIMEOUT_MS (default 120000)
 //
 // Arms: baseline  upstream prompt as the app renders it today (amount in raw cents)
 //       amt       same, amount shown as dollars
@@ -31,6 +32,9 @@ const limit = Number(opt('limit', '0'));
 const OLLAMA = process.env.OLLAMA_URL ?? 'http://127.0.0.1:11434';
 const MODEL = process.env.OLLAMA_MODEL ?? 'frob/qwen3.5-instruct:4b';
 const TEMP = Number(process.env.TEMPERATURE ?? '0');
+const THINK = process.env.THINK === undefined ? undefined
+  : ({ true: true, false: false }[process.env.THINK] ?? process.env.THINK);
+const TIMEOUT_MS = Number(process.env.TIMEOUT_MS ?? '120000');
 const MATCH_THRESHOLD = Number(process.env.PAYEE_MATCH_THRESHOLD ?? '0.85');
 const HISTORY_SHOW = Number(process.env.HISTORY_SHOW ?? '5');
 
@@ -164,12 +168,13 @@ async function ask(prompt) {
       model: MODEL, stream: false, keep_alive: '10m',
       messages: [{ role: 'user', content: prompt }],
       options: { temperature: TEMP },
+      ...(THINK === undefined ? {} : { think: THINK }),
     }),
-    signal: AbortSignal.timeout(120000),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (!r.ok) throw new Error(`ollama HTTP ${r.status}`);
   const j = await r.json();
-  return { text: j.message?.content ?? '', promptTokens: j.prompt_eval_count, ms: Date.now() - t0 };
+  return { text: j.message?.content ?? '', promptTokens: j.prompt_eval_count, evalTokens: j.eval_count, ms: Date.now() - t0 };
 }
 
 const catByName = new Map(allCats.map((c) => [c.name.trim().toLowerCase(), c.id]));
