@@ -16,9 +16,10 @@ services:
       ACTUAL_SERVER_URL: http://127.0.0.1:5006
       LLM_PROVIDER: ollama
       OLLAMA_BASE_URL: http://127.0.0.1:11434/api
-      OLLAMA_MODEL: gemma4:31b-it-qat
-      # Gemma 4 thinks by default: ~750 tokens/request, 80-110 s, past the 120 s timeout. Off = as backtested.
-      OLLAMA_THINK: "false"
+      # Qwen4 MoE, thinking "low": backtest 94.1% at ~5 s/txn (Gemma 4 31B off: 95.4% at ~16 s).
+      # Not "false": Qwen4 then writes its reasoning into the answer before the JSON.
+      OLLAMA_MODEL: qwen4:35b-a3b
+      OLLAMA_THINK: "low"
       LLM_TEMPERATURE: "0.2"
       GUESSED_TAG: "#actual-ai"
       NOT_GUESSED_TAG: "#actual-ai-miss"
