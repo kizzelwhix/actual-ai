@@ -25,6 +25,7 @@ import {
   notGuessedTag,
   ollamaBaseURL,
   ollamaModel,
+  ollamaThink,
   openaiApiKey,
   openaiBaseURL,
   openaiModel,
@@ -110,6 +111,7 @@ const llmModelFactory = new LlmModelFactory(
   groqApiKey,
   groqModel,
   groqBaseURL,
+  ollamaThink,
 );
 
 const actualApiService = new ActualApiService(

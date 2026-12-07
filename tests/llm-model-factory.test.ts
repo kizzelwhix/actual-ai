@@ -83,6 +83,65 @@ describe('LlmModelFactory', () => {
     expect(model.provider).toEqual('ollama.chat');
   });
 
+  it('should send Ollama\'s think field when OLLAMA_THINK is set', async () => {
+    const fetchSpy = jest.spyOn(global, 'fetch').mockResolvedValue(new Response(JSON.stringify({
+      model: 'ollama-model',
+      created_at: '2026-12-07T00:00:00Z',
+      done: true,
+      done_reason: 'stop',
+      message: { role: 'assistant', content: 'ok' },
+      prompt_eval_count: 1,
+      eval_count: 1,
+      eval_duration: 1,
+      total_duration: 1,
+    }), { headers: { 'Content-Type': 'application/json' } }));
+    try {
+      const sut = new LlmModelFactory(
+        'ollama',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        'ollama-model',
+        'http://localhost:11434/api',
+        '',
+        '',
+        '',
+        false,
+      );
+      await sut.create().doGenerate({
+        inputFormat: 'messages',
+        mode: { type: 'regular' },
+        prompt: [{ role: 'user', content: [{ type: 'text', text: 'hi' }] }],
+      });
+      const [url, init] = fetchSpy.mock.calls[0];
+      expect(url).toBe('http://localhost:11434/api/chat');
+      expect(JSON.parse(init?.body as string)).toHaveProperty('think', false);
+    } finally {
+      fetchSpy.mockRestore();
+    }
+  });
+
   it('should create a Groq model', () => {
     const sut = createSut('groq');
     const model = sut.create();

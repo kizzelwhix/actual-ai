@@ -5,6 +5,8 @@ import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { createOllama } from 'ollama-ai-provider';
 import { createGroq } from '@ai-sdk/groq';
 import { LlmModelFactoryI } from './types';
+import type { OllamaThink } from './utils/parse-ollama-think-env';
+import { createOllamaThinkFetch } from './utils/ollama-think-fetch';
 
 class LlmModelFactory implements LlmModelFactoryI {
   private readonly llmProvider: string;
@@ -61,6 +63,8 @@ class LlmModelFactory implements LlmModelFactoryI {
 
   private readonly ollamaBaseURL: string;
 
+  private readonly ollamaThink: OllamaThink | undefined;
+
   private readonly groqApiKey: string;
 
   private readonly groqModel: string;
@@ -98,6 +102,7 @@ class LlmModelFactory implements LlmModelFactoryI {
     groqApiKey: string,
     groqModel: string,
     groqBaseURL: string,
+    ollamaThink?: OllamaThink,
   ) {
     this.llmProvider = llmProvider;
     this.openaiApiKey = openaiApiKey;
@@ -129,6 +134,7 @@ class LlmModelFactory implements LlmModelFactoryI {
     this.groqApiKey = groqApiKey;
     this.groqModel = groqModel;
     this.groqBaseURL = groqBaseURL;
+    this.ollamaThink = ollamaThink;
   }
 
   public create(): LanguageModel {
@@ -195,8 +201,10 @@ class LlmModelFactory implements LlmModelFactoryI {
         return google(this.googleModel);
       }
       case 'ollama': {
+        const thinkFetch = createOllamaThinkFetch(this.ollamaThink);
         const ollama = createOllama({
           baseURL: this.ollamaBaseURL,
+          ...(thinkFetch ? { fetch: thinkFetch } : {}),
         });
         return ollama(this.ollamaModel);
       }

@@ -103,6 +103,7 @@ services:
 #      GOOGLE_GENERATIVE_AI_BASE_URL:  # optional. default: "https://generativelanguage.googleapis.com/v1beta"
 #      OLLAMA_MODEL:  # optional. required if you want to use an Ollama specific model, default is "llama3.1"
 #      OLLAMA_BASE_URL: http://localhost:11434/api # optional. required for ollama provider
+#      OLLAMA_THINK:  # optional. Ollama's thinking switch: "false" turns it off, "true" on, or "low"/"medium"/"high" for models with levels; default: the model's own (many current models think by default, which is much slower and can exceed LLM_TIMEOUT_MS)
 #      GROQ_API_KEY:  # optional. required if you want to use the Groq API
 #      GROQ_MODEL:  # optional. required if you want to use a specific model, default is "llama-3.3-70b-versatile"
 #      GROQ_BASE_URL:  # optional. default: "https://api.groq.com/openai/v1"

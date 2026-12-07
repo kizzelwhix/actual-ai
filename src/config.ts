@@ -2,6 +2,7 @@ import dotenv from 'dotenv';
 import fs from 'fs';
 import { parseRateLimitEnv } from './utils/parse-rate-limit-env';
 import { parseTemperatureEnv } from './utils/parse-temperature-env';
+import { parseOllamaThinkEnv } from './utils/parse-ollama-think-env';
 
 const defaultPromptTemplate = fs.readFileSync('./src/templates/prompt.hbs', 'utf8').trim();
 
@@ -51,6 +52,8 @@ export const googleBaseURL = process.env.GOOGLE_GENERATIVE_AI_BASE_URL ?? proces
 export const googleApiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY ?? '';
 export const ollamaBaseURL = process.env.OLLAMA_BASE_URL ?? 'http://localhost:11434/api';
 export const ollamaModel = process.env.OLLAMA_MODEL ?? 'llama3.1';
+// Ollama's `think` field: unset = model default; true/false or low/medium/high.
+export const ollamaThink = parseOllamaThinkEnv(process.env.OLLAMA_THINK);
 export const dataDir = '/tmp/actual-ai/';
 export const promptTemplate = process.env.PROMPT_TEMPLATE ?? defaultPromptTemplate;
 export const notGuessedTag = process.env.NOT_GUESSED_TAG ?? '#actual-ai-miss';
